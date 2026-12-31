@@ -18,8 +18,8 @@ from unittest import mock
 import audio
 import clips
 from clips import Clip
-from providers import (ClipError, GeminiProvider, ProviderUnavailable,
-                       ToneProvider)
+from providers import (ClipError, GeminiProvider, KokoroProvider,
+                       ProviderUnavailable, ToneProvider)
 
 
 def quietly(function, *args, **kwargs):
@@ -193,6 +193,20 @@ class Generating(TempFolderTest):
         self.assertIn("WARNING count_1 lasts", printed)
         self.assertNotIn("WARNING relax", printed)
 
+    def test_speaks_faster_only_when_a_line_runs_over(self):
+        class Adjustable(ToneProvider):
+            speeds = (1.0, 1.25, 1.5)
+            asked = []
+
+            def synthesise(self, text, note, speed):
+                self.asked.append((text, speed))
+                return ToneProvider(seconds=0.8 / speed).synthesise(text, note)
+
+        printed = self.generate(Adjustable())[1]
+        self.assertEqual(Adjustable.asked,
+                         [("One", 1.0), ("One", 1.25), ("Relax", 1.0)])
+        self.assertNotIn("WARNING", printed)
+
     def test_tones_cannot_go_into_the_app(self):
         with contextlib.redirect_stderr(io.StringIO()), \
                 self.assertRaises(SystemExit):
@@ -220,6 +234,17 @@ class Checking(TempFolderTest):
         self.write_pack("ml", ["rest,വിശ്രമിക്കൂ,soft"], extends="en")
         _, printed = quietly(clips.check, "ml", self.out, self.folder)
         self.assertNotIn("Lines missing from the script", printed)
+
+
+class Kokoro(unittest.TestCase):
+    def test_a_missing_install_is_explained(self):
+        with mock.patch.dict("sys.modules", {"kokoro_onnx": None}), \
+                self.assertRaisesRegex(ProviderUnavailable, "README"):
+            KokoroProvider().synthesise("One", "")
+
+    def test_refuses_a_voice_for_another_language(self):
+        with self.assertRaisesRegex(ProviderUnavailable, "not an English"):
+            KokoroProvider(voice="ff_siwis").synthesise("One", "")
 
 
 class FakeServer(BaseHTTPRequestHandler):

@@ -223,8 +223,7 @@ def generate(lang, out, provider, record, scripts=SCRIPTS, only=(),
     for index, clip in enumerate(todo, 1):
         part = out / f"{clip.id}.part.{audio.EXTENSION}"
         try:
-            seconds = audio.process(
-                provider.synthesise(clip.text, clip.note), part)
+            seconds = make(clip, provider, part, timings)
             part.replace(out / clip.file)
         except ClipError as error:
             failed.append(clip.id)
@@ -248,6 +247,19 @@ def generate(lang, out, provider, record, scripts=SCRIPTS, only=(),
     if failed:
         print(f"{len(failed)} not made: {', '.join(failed)}")
     return 1 if failed else 0
+
+
+def make(clip, provider, path, timings):
+    """Write the clip, speaking faster only if it would run over its time."""
+    speeds = getattr(provider, "speeds", None)
+    if not speeds:
+        return audio.process(provider.synthesise(clip.text, clip.note), path)
+    for speed in speeds:
+        seconds = audio.process(
+            provider.synthesise(clip.text, clip.note, speed=speed), path)
+        if not too_long(clip, seconds, timings):
+            break
+    return seconds
 
 
 def too_long(clip, seconds, timings):

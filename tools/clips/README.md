@@ -1,29 +1,38 @@
 # Voice clips
 
 Turns a script (`en.csv`) into the clips the app plays. Separate from the app.
-Needs Python 3.11+ and ffmpeg, no packages. Run from the project root.
+Needs Python 3.11+ and ffmpeg. Run from the project root.
 
 Until clips exist, the app speaks the same text with the phone's own voice.
 
-## Make the English clips
+## Make the English clips, free
 
-Get a key from [Google AI Studio](https://aistudio.google.com/), then in
-PowerShell:
+The clips are made on this computer by
+[Kokoro](https://github.com/hexgrad/kokoro) (Apache 2.0). Set it up once, in
+PowerShell; it takes about 520 MB, all in `tools/clips/.kokoro`:
 
 ```powershell
-$env:GEMINI_API_KEY = "..."
-python tools/clips/clips.py generate en --dry-run
-python tools/clips/clips.py generate en --only set_1 rep_2 count_7 relax encourage
-python tools/clips/clips.py generate en
+python -m venv tools/clips/.kokoro
+tools/clips/.kokoro/Scripts/python -m pip install -r tools/clips/requirements-kokoro.txt
+mkdir tools/clips/.kokoro/model
+curl.exe -L -o tools/clips/.kokoro/model/kokoro-v1.0.onnx https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx
+curl.exe -L -o tools/clips/.kokoro/model/voices-v1.0.bin https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin
+```
+
+Then, whenever the script or the voice changes:
+
+```powershell
+tools/clips/.kokoro/Scripts/python tools/clips/clips.py generate en
 python tools/clips/clips.py check en
 ```
 
-The third line is a cheap sample to listen to first. To try another voice, edit
-`tts.voice` in `en.pack.json` (or pass `--voice Achird`).
+To change the voice, edit `tts.voice` in `en.pack.json`. Names starting with
+`af_` and `am_` are American, female and male; `bf_` and `bm_` are British. To
+hear one first, add `--voice bf_emma --only set_1 count_7 relax encourage --out
+build/voice-samples/bf_emma`.
 
-A full run is 168 requests: about 2,000 characters of speech and 10,000 of
-delivery notes. Look up the price before running; check your quota too, since a
-low daily request limit can stretch the run over several days.
+Kokoro ignores the delivery notes. A line that runs over its time is spoken a
+little faster until it fits.
 
 - Running again makes only clips that are missing or whose text, note or voice
   changed. `en.generated.json` remembers this; keep it with the project.
@@ -33,6 +42,20 @@ low daily request limit can stretch the run over several days.
 - Your own recordings work too: save them as `assets/voice/en/<clip_id>.ogg`.
   They are kept unless you use `--force`.
 - After editing `en.csv` without generating, run `clips.py manifest en`.
+
+## Use Gemini instead, paid
+
+Google's voices do follow the delivery notes. Get a key from
+[Google AI Studio](https://aistudio.google.com/), then:
+
+```powershell
+$env:GEMINI_API_KEY = "..."
+python tools/clips/clips.py generate en --provider gemini --dry-run
+python tools/clips/clips.py generate en --provider gemini --voice Sulafat
+```
+
+A full run is 168 requests: about 2,000 characters of speech and 10,000 of
+delivery notes. Look up the price and your daily request limit first.
 
 ## Files
 
@@ -55,7 +78,9 @@ For Malayalam:
 3. To keep the English numbers, add `"extends": "en"` to the header and delete
    the rows you want to borrow. Without it, every line is needed.
 4. If phrases run longer than English, raise the values in `timingsMs`.
-5. Run `generate ml`, then `check ml`.
+5. Set `tts` to a provider that speaks Malayalam, such as `gemini`. Kokoro does
+   not, and is set up here for English only.
+6. Run `generate ml`, then `check ml`.
 
 The app must also register the pack: add `ml` to `assets/voice/index.json` and
 `assets/voice/ml/` to the assets in `pubspec.yaml`.

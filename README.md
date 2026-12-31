@@ -23,7 +23,7 @@ python -m unittest discover tools/clips
 
 ## Make the English clips
 
-See [tools/clips/README.md](tools/clips/README.md). In short: set `GEMINI_API_KEY`, run `python tools/clips/clips.py generate en`, then `python tools/clips/clips.py check en`. This calls a paid service.
+See [tools/clips/README.md](tools/clips/README.md). In short: set up Kokoro once, run `tools/clips/.kokoro/Scripts/python tools/clips/clips.py generate en`, then `python tools/clips/clips.py check en`. It is free and runs on your computer; Gemini is there as a paid alternative.
 
 ## Add Malayalam
 

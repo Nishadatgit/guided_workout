@@ -15,6 +15,7 @@ import urllib.error
 import urllib.request
 import wave
 from array import array
+from pathlib import Path
 from typing import Protocol
 
 
@@ -32,7 +33,11 @@ class Provider(Protocol):
     identity: str
 
     def synthesise(self, text: str, delivery_note: str) -> bytes:
-        """Return a complete audio file, in any format ffmpeg can read."""
+        """Return a complete audio file, in any format ffmpeg can read.
+
+        A provider that can speak faster also has `speeds`, the steps to try
+        in turn when a line runs over its time, and takes a `speed`.
+        """
 
 
 class GeminiProvider:
@@ -133,6 +138,58 @@ class GeminiProvider:
             return None
 
 
+class KokoroProvider:
+    """Kokoro-82M, free and on this computer. https://github.com/hexgrad/kokoro
+
+    It has no way to follow a delivery note: the voice alone sets the tone.
+    """
+
+    HOME = Path(__file__).resolve().parent / ".kokoro"
+    ACCENTS = {"a": "en-us", "b": "en-gb"}  # by the first letter of the voice
+
+    speeds = (1.0, 1.08, 1.16, 1.24, 1.32)
+
+    def __init__(self, voice=None, model=None):
+        self._voice = voice or "af_heart"
+        self._model = model or "kokoro-v1.0"
+        self._engine = None
+        self.identity = f"kokoro/{self._model}/{self._voice}"
+
+    def synthesise(self, text, delivery_note, speed=1.0):
+        engine = self._engine = self._engine or self._load()
+        samples, rate = engine.create(
+            text, self._voice, speed, lang=self.ACCENTS[self._voice[0]])
+        file = io.BytesIO()
+        with wave.open(file, "wb") as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(rate)
+            out.writeframes(
+                (samples.clip(-1, 1) * 32767).astype("<i2").tobytes())
+        return file.getvalue()
+
+    def _load(self):
+        if self._voice[0] not in self.ACCENTS:
+            raise ProviderUnavailable(f"{self._voice} is not an English voice")
+        try:
+            from kokoro_onnx import Kokoro
+        except ImportError:
+            raise ProviderUnavailable(
+                "Kokoro is not in this Python. Set it up as the README says, "
+                "then use tools/clips/.kokoro/Scripts/python") from None
+        model = self.HOME / "model" / f"{self._model}.onnx"
+        voices = self.HOME / "model" / "voices-v1.0.bin"
+        for path in (model, voices):
+            if not path.exists():
+                raise ProviderUnavailable(f"{path} is missing, see the README")
+        engine = Kokoro(str(model), str(voices))
+        if self._voice not in engine.get_voices():
+            raise ProviderUnavailable(
+                f"no voice called {self._voice}. There are: " + ", ".join(
+                    v for v in engine.get_voices() if v[0] in self.ACCENTS))
+        return engine
+
+
 class ToneProvider:
     """Offline beeps wrapped in silence, for trying the pipeline for free."""
 
@@ -159,4 +216,8 @@ class ToneProvider:
         return file.getvalue()
 
 
-PROVIDERS = {"gemini": GeminiProvider, "tone": ToneProvider}
+PROVIDERS = {
+    "gemini": GeminiProvider,
+    "kokoro": KokoroProvider,
+    "tone": ToneProvider,
+}

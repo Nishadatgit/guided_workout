@@ -16,8 +16,7 @@
     "resumeLead": 1200
   },
   "tts": {
-    "provider": "gemini",
-    "model": "gemini-3.8-flash-tts",
-    "voice": "Sulafat"
+    "provider": "kokoro",
+    "voice": "af_heart"
   }
 }
