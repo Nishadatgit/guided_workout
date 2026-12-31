@@ -84,6 +84,16 @@ the ones you have.
 
 Clips are mono Ogg Vorbis at 24 kHz, trimmed, at -16 LUFS.
 
+## Add another voice for a language
+
+As `en_sarah.pack.json` does: give the header its own `id` and `displayName`,
+`"script": "en"` to read the same lines, `"extends": "en"` for the same timing,
+and its own `tts`. Then run `generate en_sarah` and register the pack as below.
+The first pack in `assets/voice/index.json` is the one the app starts with.
+
+Sarah's clips are not in the repository, since they were made on ElevenLabs'
+free plan. Make your own with that command.
+
 ## Add a language
 
 For Malayalam:

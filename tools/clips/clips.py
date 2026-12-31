@@ -67,7 +67,9 @@ def with_base(header, scripts=SCRIPTS):
 
 
 def read_clips(lang, scripts=SCRIPTS):
-    path = scripts / f"{lang}.csv"
+    # Two voices for one language can read the same script.
+    script = read_header(lang, scripts).get("script", lang)
+    path = scripts / f"{script}.csv"
     if not path.exists():
         raise SystemExit(f"{path} does not exist.")
     # utf-8-sig: spreadsheets like to add a byte order mark.
@@ -159,7 +161,9 @@ def build_manifest(header, clips):
     for clip in clips:
         lines.setdefault(clip.line, []).append(
             {"file": clip.file, "text": clip.text})
-    return {**{k: v for k, v in header.items() if k != "tts"}, "lines": lines}
+    ours = ("tts", "script")
+    return {**{k: v for k, v in header.items() if k not in ours},
+            "lines": lines}
 
 
 def write_json(path, value):

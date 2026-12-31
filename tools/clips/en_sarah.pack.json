@@ -1,0 +1,11 @@
+{
+  "id": "en_sarah",
+  "extends": "en",
+  "script": "en",
+  "language": "en-US",
+  "displayName": "Sarah (English)",
+  "tts": {
+    "provider": "elevenlabs",
+    "voice": "Sarah"
+  }
+}

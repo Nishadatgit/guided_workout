@@ -97,6 +97,15 @@ class Manifest(TempFolderTest):
             ]},
         })
 
+    def test_two_voices_can_share_a_script(self):
+        self.write_pack("xx", ["relax,Relax,soft"])
+        clips.write_json(self.folder / "xx_sam.pack.json", {
+            "id": "xx_sam", "extends": "xx", "script": "xx"})
+        quietly(clips.manifest, "xx_sam", self.out, self.folder)
+        self.assertEqual(clips.read_json(self.out / "manifest.json"), {
+            "id": "xx_sam", "extends": "xx",
+            "lines": {"relax": [{"file": "relax.ogg", "text": "Relax"}]}})
+
     def test_duplicate_ids_are_refused(self):
         self.write_pack("xx", ["rest,Rest,", "rest,Rest again,"])
         with self.assertRaises(SystemExit):

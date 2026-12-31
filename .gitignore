@@ -55,3 +55,7 @@ __pycache__/
 
 # Clips being made in a new voice, until the set is complete
 /tools/clips/.next/
+
+# Made on ElevenLabs' free plan, so not shared here. Without them the phone's
+# own voice reads Sarah's lines.
+/assets/voice/en_sarah/*.ogg

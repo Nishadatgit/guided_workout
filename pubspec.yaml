@@ -44,6 +44,7 @@ flutter:
     - assets/voice/index.json
     # One line per voice pack.
     - assets/voice/en/
+    - assets/voice/en_sarah/
 
   fonts:
     - family: Archivo
