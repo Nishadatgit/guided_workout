@@ -17,6 +17,6 @@
   },
   "tts": {
     "provider": "kokoro",
-    "voice": "af_heart"
+    "voice": "am_michael"
   }
 }
