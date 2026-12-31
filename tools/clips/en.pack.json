@@ -1,0 +1,23 @@
+{
+  "id": "en",
+  "language": "en-US",
+  "displayName": "English",
+  "holdCounting": {
+    "countAllUpTo": 60,
+    "thenEvery": 10,
+    "countdownLast": 5
+  },
+  "timingsMs": {
+    "getReady": 1800,
+    "setIntro": 1500,
+    "repIntro": 1300,
+    "holdTail": 800,
+    "relax": 1500,
+    "resumeLead": 1200
+  },
+  "tts": {
+    "provider": "gemini",
+    "model": "gemini-3.8-flash-tts",
+    "voice": "Sulafat"
+  }
+}

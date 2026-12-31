@@ -1,0 +1,984 @@
+{
+  "id": "en",
+  "language": "en-US",
+  "displayName": "English",
+  "holdCounting": {
+    "countAllUpTo": 60,
+    "thenEvery": 10,
+    "countdownLast": 5
+  },
+  "timingsMs": {
+    "getReady": 1800,
+    "setIntro": 1500,
+    "repIntro": 1300,
+    "holdTail": 800,
+    "relax": 1500,
+    "resumeLead": 1200
+  },
+  "lines": {
+    "get_ready": [
+      {
+        "file": "get_ready.ogg",
+        "text": "Get ready"
+      },
+      {
+        "file": "get_ready_v2.ogg",
+        "text": "Okay, get ready"
+      },
+      {
+        "file": "get_ready_v3.ogg",
+        "text": "Settle in, and get ready"
+      }
+    ],
+    "countdown_3": [
+      {
+        "file": "countdown_3.ogg",
+        "text": "Three"
+      }
+    ],
+    "countdown_2": [
+      {
+        "file": "countdown_2.ogg",
+        "text": "Two"
+      }
+    ],
+    "countdown_1": [
+      {
+        "file": "countdown_1.ogg",
+        "text": "One"
+      }
+    ],
+    "set_1": [
+      {
+        "file": "set_1.ogg",
+        "text": "Set one"
+      }
+    ],
+    "set_2": [
+      {
+        "file": "set_2.ogg",
+        "text": "Set two"
+      }
+    ],
+    "set_3": [
+      {
+        "file": "set_3.ogg",
+        "text": "Set three"
+      }
+    ],
+    "set_4": [
+      {
+        "file": "set_4.ogg",
+        "text": "Set four"
+      }
+    ],
+    "set_5": [
+      {
+        "file": "set_5.ogg",
+        "text": "Set five"
+      }
+    ],
+    "set_6": [
+      {
+        "file": "set_6.ogg",
+        "text": "Set six"
+      }
+    ],
+    "set_7": [
+      {
+        "file": "set_7.ogg",
+        "text": "Set seven"
+      }
+    ],
+    "set_8": [
+      {
+        "file": "set_8.ogg",
+        "text": "Set eight"
+      }
+    ],
+    "set_9": [
+      {
+        "file": "set_9.ogg",
+        "text": "Set nine"
+      }
+    ],
+    "set_10": [
+      {
+        "file": "set_10.ogg",
+        "text": "Set ten"
+      }
+    ],
+    "set_11": [
+      {
+        "file": "set_11.ogg",
+        "text": "Set eleven"
+      }
+    ],
+    "set_12": [
+      {
+        "file": "set_12.ogg",
+        "text": "Set twelve"
+      }
+    ],
+    "set_13": [
+      {
+        "file": "set_13.ogg",
+        "text": "Set thirteen"
+      }
+    ],
+    "set_14": [
+      {
+        "file": "set_14.ogg",
+        "text": "Set fourteen"
+      }
+    ],
+    "set_15": [
+      {
+        "file": "set_15.ogg",
+        "text": "Set fifteen"
+      }
+    ],
+    "set_16": [
+      {
+        "file": "set_16.ogg",
+        "text": "Set sixteen"
+      }
+    ],
+    "set_17": [
+      {
+        "file": "set_17.ogg",
+        "text": "Set seventeen"
+      }
+    ],
+    "set_18": [
+      {
+        "file": "set_18.ogg",
+        "text": "Set eighteen"
+      }
+    ],
+    "set_19": [
+      {
+        "file": "set_19.ogg",
+        "text": "Set nineteen"
+      }
+    ],
+    "set_20": [
+      {
+        "file": "set_20.ogg",
+        "text": "Set twenty"
+      }
+    ],
+    "rep_1": [
+      {
+        "file": "rep_1.ogg",
+        "text": "Rep one"
+      }
+    ],
+    "rep_2": [
+      {
+        "file": "rep_2.ogg",
+        "text": "Rep two"
+      }
+    ],
+    "rep_3": [
+      {
+        "file": "rep_3.ogg",
+        "text": "Rep three"
+      }
+    ],
+    "rep_4": [
+      {
+        "file": "rep_4.ogg",
+        "text": "Rep four"
+      }
+    ],
+    "rep_5": [
+      {
+        "file": "rep_5.ogg",
+        "text": "Rep five"
+      }
+    ],
+    "rep_6": [
+      {
+        "file": "rep_6.ogg",
+        "text": "Rep six"
+      }
+    ],
+    "rep_7": [
+      {
+        "file": "rep_7.ogg",
+        "text": "Rep seven"
+      }
+    ],
+    "rep_8": [
+      {
+        "file": "rep_8.ogg",
+        "text": "Rep eight"
+      }
+    ],
+    "rep_9": [
+      {
+        "file": "rep_9.ogg",
+        "text": "Rep nine"
+      }
+    ],
+    "rep_10": [
+      {
+        "file": "rep_10.ogg",
+        "text": "Rep ten"
+      }
+    ],
+    "rep_11": [
+      {
+        "file": "rep_11.ogg",
+        "text": "Rep eleven"
+      }
+    ],
+    "rep_12": [
+      {
+        "file": "rep_12.ogg",
+        "text": "Rep twelve"
+      }
+    ],
+    "rep_13": [
+      {
+        "file": "rep_13.ogg",
+        "text": "Rep thirteen"
+      }
+    ],
+    "rep_14": [
+      {
+        "file": "rep_14.ogg",
+        "text": "Rep fourteen"
+      }
+    ],
+    "rep_15": [
+      {
+        "file": "rep_15.ogg",
+        "text": "Rep fifteen"
+      }
+    ],
+    "rep_16": [
+      {
+        "file": "rep_16.ogg",
+        "text": "Rep sixteen"
+      }
+    ],
+    "rep_17": [
+      {
+        "file": "rep_17.ogg",
+        "text": "Rep seventeen"
+      }
+    ],
+    "rep_18": [
+      {
+        "file": "rep_18.ogg",
+        "text": "Rep eighteen"
+      }
+    ],
+    "rep_19": [
+      {
+        "file": "rep_19.ogg",
+        "text": "Rep nineteen"
+      }
+    ],
+    "rep_20": [
+      {
+        "file": "rep_20.ogg",
+        "text": "Rep twenty"
+      }
+    ],
+    "rep_21": [
+      {
+        "file": "rep_21.ogg",
+        "text": "Rep twenty-one"
+      }
+    ],
+    "rep_22": [
+      {
+        "file": "rep_22.ogg",
+        "text": "Rep twenty-two"
+      }
+    ],
+    "rep_23": [
+      {
+        "file": "rep_23.ogg",
+        "text": "Rep twenty-three"
+      }
+    ],
+    "rep_24": [
+      {
+        "file": "rep_24.ogg",
+        "text": "Rep twenty-four"
+      }
+    ],
+    "rep_25": [
+      {
+        "file": "rep_25.ogg",
+        "text": "Rep twenty-five"
+      }
+    ],
+    "rep_26": [
+      {
+        "file": "rep_26.ogg",
+        "text": "Rep twenty-six"
+      }
+    ],
+    "rep_27": [
+      {
+        "file": "rep_27.ogg",
+        "text": "Rep twenty-seven"
+      }
+    ],
+    "rep_28": [
+      {
+        "file": "rep_28.ogg",
+        "text": "Rep twenty-eight"
+      }
+    ],
+    "rep_29": [
+      {
+        "file": "rep_29.ogg",
+        "text": "Rep twenty-nine"
+      }
+    ],
+    "rep_30": [
+      {
+        "file": "rep_30.ogg",
+        "text": "Rep thirty"
+      }
+    ],
+    "rep_31": [
+      {
+        "file": "rep_31.ogg",
+        "text": "Rep thirty-one"
+      }
+    ],
+    "rep_32": [
+      {
+        "file": "rep_32.ogg",
+        "text": "Rep thirty-two"
+      }
+    ],
+    "rep_33": [
+      {
+        "file": "rep_33.ogg",
+        "text": "Rep thirty-three"
+      }
+    ],
+    "rep_34": [
+      {
+        "file": "rep_34.ogg",
+        "text": "Rep thirty-four"
+      }
+    ],
+    "rep_35": [
+      {
+        "file": "rep_35.ogg",
+        "text": "Rep thirty-five"
+      }
+    ],
+    "rep_36": [
+      {
+        "file": "rep_36.ogg",
+        "text": "Rep thirty-six"
+      }
+    ],
+    "rep_37": [
+      {
+        "file": "rep_37.ogg",
+        "text": "Rep thirty-seven"
+      }
+    ],
+    "rep_38": [
+      {
+        "file": "rep_38.ogg",
+        "text": "Rep thirty-eight"
+      }
+    ],
+    "rep_39": [
+      {
+        "file": "rep_39.ogg",
+        "text": "Rep thirty-nine"
+      }
+    ],
+    "rep_40": [
+      {
+        "file": "rep_40.ogg",
+        "text": "Rep forty"
+      }
+    ],
+    "rep_41": [
+      {
+        "file": "rep_41.ogg",
+        "text": "Rep forty-one"
+      }
+    ],
+    "rep_42": [
+      {
+        "file": "rep_42.ogg",
+        "text": "Rep forty-two"
+      }
+    ],
+    "rep_43": [
+      {
+        "file": "rep_43.ogg",
+        "text": "Rep forty-three"
+      }
+    ],
+    "rep_44": [
+      {
+        "file": "rep_44.ogg",
+        "text": "Rep forty-four"
+      }
+    ],
+    "rep_45": [
+      {
+        "file": "rep_45.ogg",
+        "text": "Rep forty-five"
+      }
+    ],
+    "rep_46": [
+      {
+        "file": "rep_46.ogg",
+        "text": "Rep forty-six"
+      }
+    ],
+    "rep_47": [
+      {
+        "file": "rep_47.ogg",
+        "text": "Rep forty-seven"
+      }
+    ],
+    "rep_48": [
+      {
+        "file": "rep_48.ogg",
+        "text": "Rep forty-eight"
+      }
+    ],
+    "rep_49": [
+      {
+        "file": "rep_49.ogg",
+        "text": "Rep forty-nine"
+      }
+    ],
+    "rep_50": [
+      {
+        "file": "rep_50.ogg",
+        "text": "Rep fifty"
+      }
+    ],
+    "hold": [
+      {
+        "file": "hold.ogg",
+        "text": "Hold"
+      }
+    ],
+    "count_1": [
+      {
+        "file": "count_1.ogg",
+        "text": "One"
+      }
+    ],
+    "count_2": [
+      {
+        "file": "count_2.ogg",
+        "text": "Two"
+      }
+    ],
+    "count_3": [
+      {
+        "file": "count_3.ogg",
+        "text": "Three"
+      }
+    ],
+    "count_4": [
+      {
+        "file": "count_4.ogg",
+        "text": "Four"
+      }
+    ],
+    "count_5": [
+      {
+        "file": "count_5.ogg",
+        "text": "Five"
+      }
+    ],
+    "count_6": [
+      {
+        "file": "count_6.ogg",
+        "text": "Six"
+      }
+    ],
+    "count_7": [
+      {
+        "file": "count_7.ogg",
+        "text": "Seven"
+      }
+    ],
+    "count_8": [
+      {
+        "file": "count_8.ogg",
+        "text": "Eight"
+      }
+    ],
+    "count_9": [
+      {
+        "file": "count_9.ogg",
+        "text": "Nine"
+      }
+    ],
+    "count_10": [
+      {
+        "file": "count_10.ogg",
+        "text": "Ten"
+      }
+    ],
+    "count_11": [
+      {
+        "file": "count_11.ogg",
+        "text": "Eleven"
+      }
+    ],
+    "count_12": [
+      {
+        "file": "count_12.ogg",
+        "text": "Twelve"
+      }
+    ],
+    "count_13": [
+      {
+        "file": "count_13.ogg",
+        "text": "Thirteen"
+      }
+    ],
+    "count_14": [
+      {
+        "file": "count_14.ogg",
+        "text": "Fourteen"
+      }
+    ],
+    "count_15": [
+      {
+        "file": "count_15.ogg",
+        "text": "Fifteen"
+      }
+    ],
+    "count_16": [
+      {
+        "file": "count_16.ogg",
+        "text": "Sixteen"
+      }
+    ],
+    "count_17": [
+      {
+        "file": "count_17.ogg",
+        "text": "Seventeen"
+      }
+    ],
+    "count_18": [
+      {
+        "file": "count_18.ogg",
+        "text": "Eighteen"
+      }
+    ],
+    "count_19": [
+      {
+        "file": "count_19.ogg",
+        "text": "Nineteen"
+      }
+    ],
+    "count_20": [
+      {
+        "file": "count_20.ogg",
+        "text": "Twenty"
+      }
+    ],
+    "count_21": [
+      {
+        "file": "count_21.ogg",
+        "text": "Twenty-one"
+      }
+    ],
+    "count_22": [
+      {
+        "file": "count_22.ogg",
+        "text": "Twenty-two"
+      }
+    ],
+    "count_23": [
+      {
+        "file": "count_23.ogg",
+        "text": "Twenty-three"
+      }
+    ],
+    "count_24": [
+      {
+        "file": "count_24.ogg",
+        "text": "Twenty-four"
+      }
+    ],
+    "count_25": [
+      {
+        "file": "count_25.ogg",
+        "text": "Twenty-five"
+      }
+    ],
+    "count_26": [
+      {
+        "file": "count_26.ogg",
+        "text": "Twenty-six"
+      }
+    ],
+    "count_27": [
+      {
+        "file": "count_27.ogg",
+        "text": "Twenty-seven"
+      }
+    ],
+    "count_28": [
+      {
+        "file": "count_28.ogg",
+        "text": "Twenty-eight"
+      }
+    ],
+    "count_29": [
+      {
+        "file": "count_29.ogg",
+        "text": "Twenty-nine"
+      }
+    ],
+    "count_30": [
+      {
+        "file": "count_30.ogg",
+        "text": "Thirty"
+      }
+    ],
+    "count_31": [
+      {
+        "file": "count_31.ogg",
+        "text": "Thirty-one"
+      }
+    ],
+    "count_32": [
+      {
+        "file": "count_32.ogg",
+        "text": "Thirty-two"
+      }
+    ],
+    "count_33": [
+      {
+        "file": "count_33.ogg",
+        "text": "Thirty-three"
+      }
+    ],
+    "count_34": [
+      {
+        "file": "count_34.ogg",
+        "text": "Thirty-four"
+      }
+    ],
+    "count_35": [
+      {
+        "file": "count_35.ogg",
+        "text": "Thirty-five"
+      }
+    ],
+    "count_36": [
+      {
+        "file": "count_36.ogg",
+        "text": "Thirty-six"
+      }
+    ],
+    "count_37": [
+      {
+        "file": "count_37.ogg",
+        "text": "Thirty-seven"
+      }
+    ],
+    "count_38": [
+      {
+        "file": "count_38.ogg",
+        "text": "Thirty-eight"
+      }
+    ],
+    "count_39": [
+      {
+        "file": "count_39.ogg",
+        "text": "Thirty-nine"
+      }
+    ],
+    "count_40": [
+      {
+        "file": "count_40.ogg",
+        "text": "Forty"
+      }
+    ],
+    "count_41": [
+      {
+        "file": "count_41.ogg",
+        "text": "Forty-one"
+      }
+    ],
+    "count_42": [
+      {
+        "file": "count_42.ogg",
+        "text": "Forty-two"
+      }
+    ],
+    "count_43": [
+      {
+        "file": "count_43.ogg",
+        "text": "Forty-three"
+      }
+    ],
+    "count_44": [
+      {
+        "file": "count_44.ogg",
+        "text": "Forty-four"
+      }
+    ],
+    "count_45": [
+      {
+        "file": "count_45.ogg",
+        "text": "Forty-five"
+      }
+    ],
+    "count_46": [
+      {
+        "file": "count_46.ogg",
+        "text": "Forty-six"
+      }
+    ],
+    "count_47": [
+      {
+        "file": "count_47.ogg",
+        "text": "Forty-seven"
+      }
+    ],
+    "count_48": [
+      {
+        "file": "count_48.ogg",
+        "text": "Forty-eight"
+      }
+    ],
+    "count_49": [
+      {
+        "file": "count_49.ogg",
+        "text": "Forty-nine"
+      }
+    ],
+    "count_50": [
+      {
+        "file": "count_50.ogg",
+        "text": "Fifty"
+      }
+    ],
+    "count_51": [
+      {
+        "file": "count_51.ogg",
+        "text": "Fifty-one"
+      }
+    ],
+    "count_52": [
+      {
+        "file": "count_52.ogg",
+        "text": "Fifty-two"
+      }
+    ],
+    "count_53": [
+      {
+        "file": "count_53.ogg",
+        "text": "Fifty-three"
+      }
+    ],
+    "count_54": [
+      {
+        "file": "count_54.ogg",
+        "text": "Fifty-four"
+      }
+    ],
+    "count_55": [
+      {
+        "file": "count_55.ogg",
+        "text": "Fifty-five"
+      }
+    ],
+    "count_56": [
+      {
+        "file": "count_56.ogg",
+        "text": "Fifty-six"
+      }
+    ],
+    "count_57": [
+      {
+        "file": "count_57.ogg",
+        "text": "Fifty-seven"
+      }
+    ],
+    "count_58": [
+      {
+        "file": "count_58.ogg",
+        "text": "Fifty-eight"
+      }
+    ],
+    "count_59": [
+      {
+        "file": "count_59.ogg",
+        "text": "Fifty-nine"
+      }
+    ],
+    "count_60": [
+      {
+        "file": "count_60.ogg",
+        "text": "Sixty"
+      }
+    ],
+    "count_70": [
+      {
+        "file": "count_70.ogg",
+        "text": "Seventy"
+      }
+    ],
+    "count_80": [
+      {
+        "file": "count_80.ogg",
+        "text": "Eighty"
+      }
+    ],
+    "count_90": [
+      {
+        "file": "count_90.ogg",
+        "text": "Ninety"
+      }
+    ],
+    "count_100": [
+      {
+        "file": "count_100.ogg",
+        "text": "One hundred"
+      }
+    ],
+    "count_110": [
+      {
+        "file": "count_110.ogg",
+        "text": "One ten"
+      }
+    ],
+    "relax": [
+      {
+        "file": "relax.ogg",
+        "text": "Relax"
+      },
+      {
+        "file": "relax_v2.ogg",
+        "text": "And relax"
+      },
+      {
+        "file": "relax_v3.ogg",
+        "text": "Ease off"
+      },
+      {
+        "file": "relax_v4.ogg",
+        "text": "Let it go"
+      },
+      {
+        "file": "relax_v5.ogg",
+        "text": "And release"
+      }
+    ],
+    "rest": [
+      {
+        "file": "rest.ogg",
+        "text": "Rest"
+      },
+      {
+        "file": "rest_v2.ogg",
+        "text": "Take a rest"
+      },
+      {
+        "file": "rest_v3.ogg",
+        "text": "And rest"
+      },
+      {
+        "file": "rest_v4.ogg",
+        "text": "Rest now, breathe easy"
+      }
+    ],
+    "encourage": [
+      {
+        "file": "encourage.ogg",
+        "text": "Good work. Let your breathing settle."
+      },
+      {
+        "file": "encourage_v2.ogg",
+        "text": "That was a solid set."
+      },
+      {
+        "file": "encourage_v3.ogg",
+        "text": "Nice and steady. Keep that up."
+      },
+      {
+        "file": "encourage_v4.ogg",
+        "text": "Well done. Shake it out if you need to."
+      },
+      {
+        "file": "encourage_v5.ogg",
+        "text": "You're doing well. Stay loose."
+      },
+      {
+        "file": "encourage_v6.ogg",
+        "text": "Good effort. Take a slow breath in."
+      },
+      {
+        "file": "encourage_v7.ogg",
+        "text": "Strong work. Drop your shoulders."
+      },
+      {
+        "file": "encourage_v8.ogg",
+        "text": "That's the way. Same again next set."
+      }
+    ],
+    "paused": [
+      {
+        "file": "paused.ogg",
+        "text": "Paused"
+      },
+      {
+        "file": "paused_v2.ogg",
+        "text": "Paused. Take your time."
+      }
+    ],
+    "resumed": [
+      {
+        "file": "resumed.ogg",
+        "text": "Resuming"
+      },
+      {
+        "file": "resumed_v2.ogg",
+        "text": "Here we go"
+      },
+      {
+        "file": "resumed_v3.ogg",
+        "text": "Back to it"
+      }
+    ],
+    "workout_complete": [
+      {
+        "file": "workout_complete.ogg",
+        "text": "Workout complete. Well done."
+      },
+      {
+        "file": "workout_complete_v2.ogg",
+        "text": "Workout complete. Good work today."
+      },
+      {
+        "file": "workout_complete_v3.ogg",
+        "text": "That's your workout complete. Nicely done."
+      },
+      {
+        "file": "workout_complete_v4.ogg",
+        "text": "Workout complete. Enjoy that feeling."
+      }
+    ]
+  }
+}

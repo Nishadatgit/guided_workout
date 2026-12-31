@@ -1,0 +1,162 @@
+"""Text-to-speech providers.
+
+To add one: write a class with an `identity` and a `synthesise`, then register
+it in PROVIDERS. Nothing else in the tool knows which service is in use.
+"""
+
+import base64
+import io
+import json
+import math
+import os
+import re
+import time
+import urllib.error
+import urllib.request
+import wave
+from array import array
+from typing import Protocol
+
+
+class ClipError(Exception):
+    """This clip failed; the others are still worth trying."""
+
+
+class ProviderUnavailable(Exception):
+    """No further clip will succeed either: bad key, or quota used up."""
+
+
+class Provider(Protocol):
+    # Everything besides text and note that changes the sound. A clip is made
+    # again when this differs from last time.
+    identity: str
+
+    def synthesise(self, text: str, delivery_note: str) -> bytes:
+        """Return a complete audio file, in any format ffmpeg can read."""
+
+
+class GeminiProvider:
+    """Google Gemini TTS, https://aistudio.google.com/docs/speech-generation"""
+
+    KEY_VARIABLE = "GEMINI_API_KEY"
+    ATTEMPTS = 5
+    LONGEST_WAIT = 60
+
+    def __init__(self, voice=None, model=None,
+                 base_url="https://generativelanguage.googleapis.com",
+                 sleep=time.sleep):
+        self._voice = voice or "Sulafat"
+        self._model = model or "gemini-3.8-flash-tts"
+        self._url = f"{base_url}/v1beta/interactions"
+        self._sleep = sleep
+        self.identity = f"gemini/{self._model}/{self._voice}"
+
+    def synthesise(self, text, delivery_note):
+        content = {"type": "text", "text": text}
+        if delivery_note:
+            # Kept out of `text`, so the directions are never read aloud.
+            content["annotations"] = [
+                {"type": "speech_metadata", "style": delivery_note}
+            ]
+        reply = self._post({
+            "model": self._model,
+            "input": [{"type": "user_input", "content": [content]}],
+            "response_format": {"type": "audio"},
+            "generation_config": {"speech_config": [{"voice": self._voice}]},
+        })
+        audio = [
+            part["data"]
+            for step in reply.get("steps", [])
+            if step.get("type") == "model_output"
+            for part in step.get("content", [])
+            if part.get("type") == "audio" and part.get("data")
+        ]
+        if not audio:
+            raise ClipError("the reply held no audio")
+        return base64.b64decode(audio[-1])
+
+    def _read_key(self):
+        key = os.environ.get(self.KEY_VARIABLE, "").strip()
+        if not key:
+            raise ProviderUnavailable(f"set {self.KEY_VARIABLE} first")
+        # http.client would quote a malformed key in its own error message.
+        if not (key.isascii() and key.isprintable()):
+            raise ProviderUnavailable(f"{self.KEY_VARIABLE} is malformed")
+        return key
+
+    def _post(self, body):
+        key = self._read_key()
+        request = urllib.request.Request(
+            self._url,
+            data=json.dumps(body).encode(),
+            headers={"Content-Type": "application/json",
+                     "x-goog-api-key": key},
+        )
+        for attempt in range(1, self.ATTEMPTS + 1):
+            wait = min(2 ** attempt, self.LONGEST_WAIT)
+            try:
+                with urllib.request.urlopen(request, timeout=90) as response:
+                    return json.load(response)
+            except urllib.error.HTTPError as error:
+                detail = error.read().decode(errors="replace")
+                summary = self._summary(detail).replace(key, "***")
+                message = f"HTTP {error.code}: {summary}"
+                if error.code in (401, 403) or "API key" in detail:
+                    raise ProviderUnavailable(message) from None
+                if error.code != 429 and error.code < 500:
+                    raise ClipError(message) from None
+                out_of_quota = error.code == 429
+                wait = self._requested_wait(error.headers, detail) or wait
+            except (OSError, ValueError) as error:  # network, or broken JSON
+                message, out_of_quota = str(error), False
+            if attempt < self.ATTEMPTS:
+                self._sleep(min(wait, self.LONGEST_WAIT))
+        if out_of_quota:
+            raise ProviderUnavailable(message)
+        raise ClipError(message)
+
+    @staticmethod
+    def _summary(detail):
+        try:
+            detail = json.loads(detail)["error"]["message"]
+        except (ValueError, KeyError, TypeError):
+            pass
+        return str(detail)[:300]
+
+    @staticmethod
+    def _requested_wait(headers, detail):
+        found = re.search(r'"retryDelay":\s*"([\d.]+)s"', detail)
+        value = headers.get("Retry-After") or (found and found[1]) or ""
+        try:
+            return float(value)
+        except ValueError:  # Retry-After may also be a date
+            return None
+
+
+class ToneProvider:
+    """Offline beeps wrapped in silence, for trying the pipeline for free."""
+
+    RATE = 24000
+
+    def __init__(self, voice=None, model=None, seconds=None):
+        self._seconds = seconds
+        self.identity = f"tone/{seconds}"
+
+    def synthesise(self, text, delivery_note):
+        seconds = self._seconds or min(0.25 + 0.02 * len(text), 2)
+        silence = array("h", [0]) * (self.RATE // 4)
+        pitch = 300 + 10 * (sum(text.encode()) % 40)
+        tone = array("h", (
+            int(3000 * math.sin(2 * math.pi * pitch * i / self.RATE))
+            for i in range(int(self.RATE * seconds))
+        ))
+        file = io.BytesIO()
+        with wave.open(file, "wb") as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(self.RATE)
+            out.writeframes((silence + tone + silence).tobytes())
+        return file.getvalue()
+
+
+PROVIDERS = {"gemini": GeminiProvider, "tone": ToneProvider}

@@ -1,0 +1,209 @@
+{
+  "@@locale": "en",
+  "languageName": "English",
+  "@languageName": { "description": "This language's own name, shown in the language picker." },
+  "appTitle": "Holdfast",
+
+  "exercisesTitle": "Exercises",
+  "historyTitle": "History",
+  "settingsTitle": "Settings",
+
+  "newExercise": "New exercise",
+  "emptyExercisesTitle": "Nothing to count yet",
+  "emptyExercisesBody": "Add your first exercise, press start, and put the phone down.",
+  "exercisesLoadFailed": "Your exercises could not be opened.",
+  "exercisesSaveFailed": "That change could not be saved. Try again.",
+  "startExercise": "Start {name}",
+  "@startExercise": {
+    "description": "Read by screen readers for the round start button.",
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "exerciseDeleted": "{name} deleted",
+  "@exerciseDeleted": { "placeholders": { "name": { "type": "String" } } },
+  "undo": "Undo",
+  "tryAgain": "Try again",
+  "loading": "Loading",
+  "@loading": { "description": "Read by screen readers while a list loads." },
+
+  "holdSummary": "{sets, plural, one{{sets} set} other{{sets} sets}} of {reps}, {seconds} s hold",
+  "@holdSummary": {
+    "description": "One line describing an exercise of timed holds, e.g. '2 sets of 3, 10 s hold'.",
+    "placeholders": {
+      "sets": { "type": "int" },
+      "reps": { "type": "int" },
+      "seconds": { "type": "int" }
+    }
+  },
+  "tempoSummary": "{sets, plural, one{{sets} set} other{{sets} sets}} of {reps}, one rep every {seconds} s",
+  "@tempoSummary": {
+    "description": "One line describing a paced exercise, e.g. '3 sets of 8, one rep every 3 s'.",
+    "placeholders": {
+      "sets": { "type": "int" },
+      "reps": { "type": "int" },
+      "seconds": { "type": "int" }
+    }
+  },
+  "durationEstimate": "{minutes, plural, one{About {minutes} minute with rests} other{About {minutes} minutes with rests}}",
+  "@durationEstimate": { "placeholders": { "minutes": { "type": "int" } } },
+
+  "close": "Close",
+  "nameHint": "Name this exercise",
+  "nameLabel": "Exercise name",
+  "nameMissing": "Give it a name first",
+  "styleHold": "Hold",
+  "@styleHold": { "description": "Kind of rep: hold a position for a time." },
+  "styleTempo": "Tempo",
+  "@styleTempo": { "description": "Kind of rep: move at a steady pace." },
+  "fieldSets": "Sets",
+  "fieldReps": "Reps in each set",
+  "fieldHold": "Hold",
+  "fieldPace": "One rep every",
+  "fieldGap": "Gap between reps",
+  "fieldRest": "Rest between sets",
+  "unitSeconds": "seconds",
+  "advanceTitle": "Next rep starts",
+  "@advanceTitle": { "description": "Heading over two choices: advanceManual and advanceAuto." },
+  "advanceManual": "When I say",
+  "advanceAuto": "By itself",
+  "stepLess": "Less: {field}",
+  "@stepLess": {
+    "description": "Read by screen readers for the minus button of a number field.",
+    "placeholders": { "field": { "type": "String" } }
+  },
+  "stepMore": "More: {field}",
+  "@stepMore": {
+    "description": "Read by screen readers for the plus button of a number field.",
+    "placeholders": { "field": { "type": "String" } }
+  },
+  "typeValue": "Type a number",
+  "@typeValue": { "description": "Read by screen readers: what tapping the number does." },
+  "saveExercise": "Save exercise",
+  "deleteExercise": "Delete exercise",
+  "discardTitle": "Leave without saving?",
+  "discardBody": "Your changes to this exercise will be lost.",
+  "discardConfirm": "Discard changes",
+  "discardCancel": "Keep editing",
+
+  "emptyHistoryTitle": "No workouts yet",
+  "emptyHistoryBody": "Finish a rep and the workout is kept here.",
+  "historyLoadFailed": "Your history could not be opened.",
+  "historyDeleteFailed": "That workout could not be deleted. Try again.",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "setCount": "{count, plural, one{{count} set} other{{count} sets}}",
+  "@setCount": { "placeholders": { "count": { "type": "int" } } },
+  "repCount": "{count, plural, one{{count} rep} other{{count} reps}}",
+  "@repCount": { "placeholders": { "count": { "type": "int" } } },
+  "sessionComplete": "{sets}, {reps}",
+  "@sessionComplete": {
+    "description": "A finished workout in the history, e.g. '3 sets, 6 reps'. Built from setCount and repCount.",
+    "placeholders": { "sets": { "type": "String" }, "reps": { "type": "String" } }
+  },
+  "sessionPartial": "{done} of {total, plural, one{{total} rep} other{{total} reps}}, stopped early",
+  "@sessionPartial": {
+    "placeholders": { "done": { "type": "int" }, "total": { "type": "int" } }
+  },
+  "sessionDeleted": "Workout deleted",
+  "deleteSession": "Delete this workout",
+
+  "appearance": "Appearance",
+  "themeSystem": "Phone",
+  "@themeSystem": { "description": "Follow the phone's light or dark setting. Keep it short: it shares a row with themeLight and themeDark." },
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "appLanguage": "App language",
+  "appLanguageDetail": "Buttons and labels",
+  "sameAsPhone": "Same as phone",
+  "voice": "Voice",
+  "voiceDetail": "What the coach speaks. Set separately from the app language.",
+  "keepScreenOn": "Keep screen on",
+  "keepScreenOnDetail": "So you can glance at the count from the floor",
+  "vibration": "Vibration",
+  "vibrationDetail": "A short buzz when a hold starts, a hold ends or a set begins",
+  "playAlongsideMusic": "Keep my music playing",
+  "playAlongsideMusicOn": "Music gets quieter while the coach speaks, and keeps the headset and lock screen buttons.",
+  "@playAlongsideMusicOn": { "description": "iPhone only. Shown while the switch is on. An iPhone gives those buttons to one app at a time." },
+  "playAlongsideMusicOff": "Music stops, and the headset and lock screen buttons control the workout.",
+  "@playAlongsideMusicOff": { "description": "iPhone only. Shown while the switch is off." },
+  "licences": "Licences",
+
+  "stateGetReady": "Get ready",
+  "@stateGetReady": { "description": "State words fill the width of the workout screen and are read from two metres. Shorter is bigger." },
+  "stateSet": "Set {number}",
+  "@stateSet": { "description": "Announces the set about to begin.", "placeholders": { "number": { "type": "int" } } },
+  "stateRep": "Rep {number}",
+  "@stateRep": { "description": "Announces the rep about to begin.", "placeholders": { "number": { "type": "int" } } },
+  "stateHold": "Hold",
+  "stateRelax": "Relax",
+  "stateReady": "Ready?",
+  "@stateReady": { "description": "The coach waits for the user to start the next rep." },
+  "stateTempo": "Rep",
+  "@stateTempo": { "description": "Shown above the huge number of the current rep." },
+  "stateRest": "Rest",
+  "statePaused": "Paused",
+  "tapAnywhere": "Tap anywhere",
+  "setProgress": "Set {number} of {total}",
+  "@setProgress": {
+    "description": "{number} is drawn much larger than the words around it.",
+    "placeholders": { "number": { "type": "String" }, "total": { "type": "int" } }
+  },
+  "repProgress": "Rep {number} of {total}",
+  "@repProgress": {
+    "description": "{number} is drawn much larger than the words around it.",
+    "placeholders": { "number": { "type": "String" }, "total": { "type": "int" } }
+  },
+  "workoutPosition": "Set {set} of {sets}, rep {rep} of {reps}",
+  "@workoutPosition": {
+    "description": "Lock screen, and read by screen readers.",
+    "placeholders": {
+      "set": { "type": "int" },
+      "sets": { "type": "int" },
+      "rep": { "type": "int" },
+      "reps": { "type": "int" }
+    }
+  },
+  "lockScreenDetail": "{state} · {position}",
+  "@lockScreenDetail": {
+    "description": "e.g. 'Hold · Set 1 of 2, rep 2 of 3'.",
+    "placeholders": { "state": { "type": "String" }, "position": { "type": "String" } }
+  },
+  "startNextRep": "Start the next rep",
+  "pause": "Pause",
+  "resume": "Resume",
+  "repeatRep": "Repeat rep",
+  "nextRep": "Next rep",
+  "skipRest": "Skip rest",
+  "stopWorkout": "Stop workout",
+  "pausedByOtherAudio": "Paused for a call or another sound",
+  "pausedByOutputLost": "Paused: headphones disconnected",
+
+  "stopQuestion": "Stop this workout?",
+  "stopKeeps": "{count, plural, one{The {count} rep you have done will be saved to your history.} other{The {count} reps you have done will be saved to your history.}}",
+  "@stopKeeps": { "placeholders": { "count": { "type": "int" } } },
+  "stopLosesNothing": "No reps finished yet, so nothing will be saved.",
+  "keepGoing": "Keep going",
+
+  "workoutComplete": "Workout complete",
+  "stoppedEarly": "Stopped early",
+  "completeSummary": "{sets}, {reps} of {name}",
+  "@completeSummary": {
+    "description": "e.g. '3 sets, 6 reps of Side plank'. Built from setCount and repCount.",
+    "placeholders": {
+      "sets": { "type": "String" },
+      "reps": { "type": "String" },
+      "name": { "type": "String" }
+    }
+  },
+  "partialSummary": "{done} of {total, plural, one{{total} rep} other{{total} reps}} of {name}",
+  "@partialSummary": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" },
+      "name": { "type": "String" }
+    }
+  },
+  "done": "Done",
+  "startFailedTitle": "The workout could not start",
+  "startFailedBody": "The phone would not open its speaker. Close other apps that are playing sound, then try again.",
+  "backToExercises": "Back to exercises"
+}
