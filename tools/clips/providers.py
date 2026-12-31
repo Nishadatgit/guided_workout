@@ -40,12 +40,81 @@ class Provider(Protocol):
         """
 
 
-class GeminiProvider:
+class WebProvider:
+    """Sends requests, retries what may pass, and never shows the key."""
+
+    KEY_VARIABLE: str
+    KEY_HEADER: str
+    HOPELESS = (401, 403)  # the next clip would get the same answer
+    ATTEMPTS = 5
+    LONGEST_WAIT = 60
+
+    def _read_key(self):
+        key = os.environ.get(self.KEY_VARIABLE, "").strip()
+        if not key:
+            raise ProviderUnavailable(f"set {self.KEY_VARIABLE} first")
+        # http.client would quote a malformed key in its own error message.
+        if not (key.isascii() and key.isprintable()):
+            raise ProviderUnavailable(f"{self.KEY_VARIABLE} is malformed")
+        return key
+
+    def _send(self, url, body=None, read=json.load):
+        """POST [body], or GET without one, and return what [read] makes of
+        the response."""
+        key = self._read_key()
+        request = urllib.request.Request(
+            url,
+            data=None if body is None else json.dumps(body).encode(),
+            headers={"Content-Type": "application/json",
+                     "User-Agent": "voice-clips", self.KEY_HEADER: key},
+        )
+        for attempt in range(1, self.ATTEMPTS + 1):
+            wait = min(2 ** attempt, self.LONGEST_WAIT)
+            try:
+                with urllib.request.urlopen(request, timeout=90) as response:
+                    return read(response)
+            except urllib.error.HTTPError as error:
+                detail = error.read().decode(errors="replace")
+                summary = self._summary(detail).replace(key, "***")
+                message = f"HTTP {error.code}: {summary}"
+                if error.code in self.HOPELESS or "API key" in detail:
+                    raise ProviderUnavailable(message) from None
+                if error.code != 429 and error.code < 500:
+                    raise ClipError(message) from None
+                out_of_quota = error.code == 429
+                wait = self._requested_wait(error.headers, detail) or wait
+            except (OSError, ValueError) as error:  # network, or broken JSON
+                message, out_of_quota = str(error), False
+            if attempt < self.ATTEMPTS:
+                self._sleep(min(wait, self.LONGEST_WAIT))
+        if out_of_quota:
+            raise ProviderUnavailable(message)
+        raise ClipError(message)
+
+    @staticmethod
+    def _summary(detail):
+        try:
+            reply = json.loads(detail)
+            detail = (reply.get("error") or reply["detail"])["message"]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            pass
+        return str(detail)[:300]
+
+    @staticmethod
+    def _requested_wait(headers, detail):
+        found = re.search(r'"retryDelay":\s*"([\d.]+)s"', detail)
+        value = headers.get("Retry-After") or (found and found[1]) or ""
+        try:
+            return float(value)
+        except ValueError:  # Retry-After may also be a date
+            return None
+
+
+class GeminiProvider(WebProvider):
     """Google Gemini TTS, https://aistudio.google.com/docs/speech-generation"""
 
     KEY_VARIABLE = "GEMINI_API_KEY"
-    ATTEMPTS = 5
-    LONGEST_WAIT = 60
+    KEY_HEADER = "x-goog-api-key"
 
     def __init__(self, voice=None, model=None,
                  base_url="https://generativelanguage.googleapis.com",
@@ -63,7 +132,7 @@ class GeminiProvider:
             content["annotations"] = [
                 {"type": "speech_metadata", "style": delivery_note}
             ]
-        reply = self._post({
+        reply = self._send(self._url, {
             "model": self._model,
             "input": [{"type": "user_input", "content": [content]}],
             "response_format": {"type": "audio"},
@@ -80,62 +149,50 @@ class GeminiProvider:
             raise ClipError("the reply held no audio")
         return base64.b64decode(audio[-1])
 
-    def _read_key(self):
-        key = os.environ.get(self.KEY_VARIABLE, "").strip()
-        if not key:
-            raise ProviderUnavailable(f"set {self.KEY_VARIABLE} first")
-        # http.client would quote a malformed key in its own error message.
-        if not (key.isascii() and key.isprintable()):
-            raise ProviderUnavailable(f"{self.KEY_VARIABLE} is malformed")
-        return key
 
-    def _post(self, body):
-        key = self._read_key()
-        request = urllib.request.Request(
-            self._url,
-            data=json.dumps(body).encode(),
-            headers={"Content-Type": "application/json",
-                     "x-goog-api-key": key},
+class ElevenLabsProvider(WebProvider):
+    """https://elevenlabs.io/docs/api-reference/text-to-speech/convert"""
+
+    KEY_VARIABLE = "ELEVENLABS_API_KEY"
+    KEY_HEADER = "xi-api-key"
+    HOPELESS = (401, 402, 403, 404)  # 402: no credits, 404: no such voice
+
+    speeds = (1.0, 1.1, 1.2)  # 1.2 is the fastest it accepts
+
+    def __init__(self, voice=None, model=None,
+                 base_url="https://api.elevenlabs.io", sleep=time.sleep):
+        self._voice = voice or "George"
+        self._model = model or "eleven_v4"
+        self._url = base_url
+        self._sleep = sleep
+        self._voice_id = None
+        self.identity = f"elevenlabs/{self._model}/{self._voice}"
+
+    def synthesise(self, text, delivery_note, speed=1.0):
+        self._voice_id = self._voice_id or self._find_voice()
+        # Only v3 and later take directions; older models read them aloud.
+        directed = self._model.startswith(("eleven_v3", "eleven_v4"))
+        if delivery_note and directed:
+            text = f"[{delivery_note}] {text}"
+        return self._send(
+            f"{self._url}/v1/text-to-speech/{self._voice_id}"
+            "?output_format=mp3_44100_128",
+            {"text": text, "model_id": self._model,
+             "voice_settings": {"speed": speed}},
+            read=lambda response: response.read(),
         )
-        for attempt in range(1, self.ATTEMPTS + 1):
-            wait = min(2 ** attempt, self.LONGEST_WAIT)
-            try:
-                with urllib.request.urlopen(request, timeout=90) as response:
-                    return json.load(response)
-            except urllib.error.HTTPError as error:
-                detail = error.read().decode(errors="replace")
-                summary = self._summary(detail).replace(key, "***")
-                message = f"HTTP {error.code}: {summary}"
-                if error.code in (401, 403) or "API key" in detail:
-                    raise ProviderUnavailable(message) from None
-                if error.code != 429 and error.code < 500:
-                    raise ClipError(message) from None
-                out_of_quota = error.code == 429
-                wait = self._requested_wait(error.headers, detail) or wait
-            except (OSError, ValueError) as error:  # network, or broken JSON
-                message, out_of_quota = str(error), False
-            if attempt < self.ATTEMPTS:
-                self._sleep(min(wait, self.LONGEST_WAIT))
-        if out_of_quota:
-            raise ProviderUnavailable(message)
-        raise ClipError(message)
 
-    @staticmethod
-    def _summary(detail):
-        try:
-            detail = json.loads(detail)["error"]["message"]
-        except (ValueError, KeyError, TypeError):
-            pass
-        return str(detail)[:300]
-
-    @staticmethod
-    def _requested_wait(headers, detail):
-        found = re.search(r'"retryDelay":\s*"([\d.]+)s"', detail)
-        value = headers.get("Retry-After") or (found and found[1]) or ""
-        try:
-            return float(value)
-        except ValueError:  # Retry-After may also be a date
-            return None
+    def _find_voice(self):
+        if re.fullmatch(r"[A-Za-z0-9]{20}", self._voice):
+            return self._voice  # already an id
+        voices = self._send(f"{self._url}/v2/voices?page_size=100")["voices"]
+        for voice in voices:
+            # Names look like "George - Warm, Captivating Storyteller".
+            if voice["name"].lower().split(" - ")[0] == self._voice.lower():
+                return voice["voice_id"]
+        raise ProviderUnavailable(
+            f"no voice called {self._voice} in this account. There are:\n  "
+            + "\n  ".join(sorted(v["name"] for v in voices)))
 
 
 class KokoroProvider:
@@ -217,6 +274,7 @@ class ToneProvider:
 
 
 PROVIDERS = {
+    "elevenlabs": ElevenLabsProvider,
     "gemini": GeminiProvider,
     "kokoro": KokoroProvider,
     "tone": ToneProvider,

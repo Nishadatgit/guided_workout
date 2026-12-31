@@ -18,8 +18,8 @@ from unittest import mock
 import audio
 import clips
 from clips import Clip
-from providers import (ClipError, GeminiProvider, KokoroProvider,
-                       ProviderUnavailable, ToneProvider)
+from providers import (ClipError, ElevenLabsProvider, GeminiProvider,
+                       KokoroProvider, ProviderUnavailable, ToneProvider)
 
 
 def quietly(function, *args, **kwargs):
@@ -253,19 +253,48 @@ class FakeServer(BaseHTTPRequestHandler):
 
     def do_POST(self):
         body = self.rfile.read(int(self.headers["Content-Length"]))
-        self.requests.append((self.path, self.headers, json.loads(body)))
+        self.answer(json.loads(body))
+
+    def do_GET(self):
+        self.answer(None)
+
+    def answer(self, body):
+        self.requests.append((self.path, self.headers, body))
         status, headers, reply = self.replies.pop(0)
         self.send_response(status)
         for item in headers.items():
             self.send_header(*item)
         self.end_headers()
-        self.wfile.write(json.dumps(reply).encode())
+        self.wfile.write(reply if isinstance(reply, bytes)
+                         else json.dumps(reply).encode())
 
     def log_message(self, *args):
         pass
 
 
-class Gemini(unittest.TestCase):
+class WebProviderTest(unittest.TestCase):
+    def setUp(self):
+        server = HTTPServer(("127.0.0.1", 0), FakeServer)
+        threading.Thread(target=server.serve_forever, args=(0.01,),
+                         daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        environment = mock.patch.dict(
+            os.environ, GEMINI_API_KEY="fake-key",
+            ELEVENLABS_API_KEY="fake-key", NO_PROXY="127.0.0.1")
+        environment.start()
+        self.addCleanup(environment.stop)
+        FakeServer.requests.clear()
+        self.waits = []
+        self.server = {"base_url": f"http://127.0.0.1:{server.server_port}",
+                       "sleep": self.waits.append}
+
+    def ask(self, *replies):
+        FakeServer.replies[:] = replies
+        return self.provider.synthesise("Rep two", "warm, brisk")
+
+
+class Gemini(WebProviderTest):
     GOOD = (200, {}, {"steps": [
         {"type": "thought"},
         {"type": "model_output", "content": [{
@@ -273,24 +302,8 @@ class Gemini(unittest.TestCase):
     ]})
 
     def setUp(self):
-        server = HTTPServer(("127.0.0.1", 0), FakeServer)
-        threading.Thread(target=server.serve_forever, args=(0.01,),
-                         daemon=True).start()
-        self.addCleanup(server.server_close)
-        self.addCleanup(server.shutdown)
-        environment = mock.patch.dict(os.environ, GEMINI_API_KEY="fake-key",
-                                      NO_PROXY="127.0.0.1")
-        environment.start()
-        self.addCleanup(environment.stop)
-        FakeServer.requests.clear()
-        self.waits = []
-        self.provider = GeminiProvider(
-            voice="Kore", base_url=f"http://127.0.0.1:{server.server_port}",
-            sleep=self.waits.append)
-
-    def ask(self, *replies):
-        FakeServer.replies[:] = replies
-        return self.provider.synthesise("Rep two", "warm, brisk")
+        super().setUp()
+        self.provider = GeminiProvider(voice="Kore", **self.server)
 
     def test_sends_the_documented_request(self):
         self.assertEqual(self.ask(self.GOOD), b"wav")
@@ -332,6 +345,46 @@ class Gemini(unittest.TestCase):
         with mock.patch.dict(os.environ, GEMINI_API_KEY=""), \
                 self.assertRaisesRegex(ProviderUnavailable, "GEMINI_API_KEY"):
             self.ask()
+
+
+class ElevenLabs(WebProviderTest):
+    VOICES = (200, {}, {"voices": [
+        {"voice_id": "a1", "name": "Sarah - Mature, Reassuring"},
+        {"voice_id": "b2", "name": "George - Warm Storyteller"}]})
+    GOOD = (200, {}, b"mp3")
+
+    def setUp(self):
+        super().setUp()
+        self.provider = ElevenLabsProvider(voice="george", **self.server)
+
+    def test_finds_the_voice_once_and_sends_the_documented_request(self):
+        self.assertEqual(self.ask(self.VOICES, self.GOOD), b"mp3")
+        self.ask(self.GOOD)
+        paths = [path for path, _, _ in FakeServer.requests]
+        speech = "/v1/text-to-speech/b2?output_format=mp3_44100_128"
+        self.assertEqual(paths, ["/v2/voices?page_size=100", speech, speech])
+        _, headers, body = FakeServer.requests[1]
+        self.assertEqual(headers["xi-api-key"], "fake-key")
+        self.assertEqual(body, {
+            "text": "[warm, brisk] Rep two", "model_id": "eleven_v4",
+            "voice_settings": {"speed": 1.0}})
+
+    def test_older_models_are_not_given_directions_to_read_aloud(self):
+        self.provider = ElevenLabsProvider(
+            voice="x" * 20, model="eleven_multilingual_v2", **self.server)
+        self.ask(self.GOOD)
+        self.assertEqual(FakeServer.requests[0][2]["text"], "Rep two")
+
+    def test_an_unknown_voice_lists_the_choices(self):
+        self.provider = ElevenLabsProvider(voice="Nobody", **self.server)
+        with self.assertRaisesRegex(ProviderUnavailable, "Sarah - Mature"):
+            self.ask(self.VOICES)
+
+    def test_no_credits_stops_the_run_at_once(self):
+        with self.assertRaisesRegex(ProviderUnavailable, "out of credits"):
+            self.ask(self.VOICES,
+                     (402, {}, {"detail": {"message": "out of credits"}}))
+        self.assertEqual(self.waits, [])
 
 
 if __name__ == "__main__":

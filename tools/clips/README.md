@@ -57,6 +57,21 @@ python tools/clips/clips.py generate en --provider gemini --voice Sulafat
 A full run is 168 requests: about 2,000 characters of speech and 10,000 of
 delivery notes. Look up the price and your daily request limit first.
 
+## Use ElevenLabs instead
+
+Its newest model follows the delivery notes too. The free plan is for
+non-commercial use; read its terms before sharing the clips. Make a key in the
+ElevenLabs dashboard with access to text to speech and to reading voices, then:
+
+```powershell
+$env:ELEVENLABS_API_KEY = Read-Host "Paste your ElevenLabs key"
+python tools/clips/clips.py generate en --provider elevenlabs --voice George
+```
+
+`--voice` takes a name from your account or a voice id. An unknown name lists
+the ones you have. A line that runs over its time is asked for again, faster,
+which uses more credits.
+
 ## Files
 
 | File | What it holds |
