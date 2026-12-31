@@ -36,7 +36,8 @@ little faster until it fits.
 
 - Running again makes only clips that are missing or whose text, note or voice
   changed. `en.generated.json` remembers this; keep it with the project.
-- If a clip is reported as too long or sounds wrong, make another take:
+- A line that runs a little over its time is sped up to fit.
+- If a clip is still reported as too long or sounds wrong, make another take:
   `generate en --only count_57 --force`. Shorten its text or note if that keeps
   happening.
 - Your own recordings work too: save them as `assets/voice/en/<clip_id>.ogg`.
@@ -71,8 +72,7 @@ python tools/clips/clips.py generate en --provider elevenlabs --voice George
 
 `--voice` takes a name from your account or a voice id. The free plan allows only
 the built-in voices, not ones added from the library. An unknown name lists
-the ones you have. A line that runs over its time is asked for again, faster,
-which uses more credits.
+the ones you have.
 
 ## Files
 

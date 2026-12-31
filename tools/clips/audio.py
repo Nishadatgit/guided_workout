@@ -64,8 +64,11 @@ def loudness(path):
     )
 
 
-def process(raw, destination):
-    """Trim, level, limit and encode [raw], returning the length in seconds."""
+def process(raw, destination, tempo=1.0):
+    """Trim, level, limit and encode [raw], returning the length in seconds.
+
+    [tempo] above 1 speaks faster at the same pitch.
+    """
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder, "raw")
         trimmed = Path(folder, "trimmed.wav")
@@ -83,6 +86,7 @@ def process(raw, destination):
         _run("ffmpeg", "-i", source, "-ac", 1, "-af", ",".join((
             f"aresample={RATE}", f"volume={-peak}dB",
             trim.format(0.04), "areverse", trim.format(0.06), "areverse",
+            f"atempo={tempo:.3f}",
         )), "-c:a", "pcm_f32le", trimmed)
         if duration(trimmed) < 0.1:
             raise ClipError("nothing was left after trimming silence")

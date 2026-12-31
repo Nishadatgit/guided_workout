@@ -188,7 +188,7 @@ class Generating(TempFolderTest):
         provider.synthesise.assert_called_once()
 
     def test_warns_about_a_long_count_but_not_a_long_relax(self):
-        code, printed = self.generate(ToneProvider(seconds=1.0))
+        code, printed = self.generate(ToneProvider(seconds=1.3))
         self.assertEqual(code, 0)
         self.assertIn("WARNING count_1 lasts", printed)
         self.assertNotIn("WARNING relax", printed)
@@ -206,6 +206,14 @@ class Generating(TempFolderTest):
         self.assertEqual(Adjustable.asked,
                          [("One", 1.0), ("One", 1.25), ("Relax", 1.0)])
         self.assertNotIn("WARNING", printed)
+
+    def test_a_slightly_long_line_is_sped_up_without_asking_again(self):
+        provider = ToneProvider(seconds=0.85)
+        provider.synthesise = mock.Mock(side_effect=provider.synthesise)
+        printed = self.generate(provider, only=["count_1"])[1]
+        self.assertNotIn("WARNING", printed)
+        self.assertLessEqual(audio.duration(self.out / "count_1.ogg"), 0.8)
+        provider.synthesise.assert_called_once()
 
     def test_tones_cannot_go_into_the_app(self):
         with contextlib.redirect_stderr(io.StringIO()), \
@@ -366,8 +374,7 @@ class ElevenLabs(WebProviderTest):
         _, headers, body = FakeServer.requests[1]
         self.assertEqual(headers["xi-api-key"], "fake-key")
         self.assertEqual(body, {
-            "text": "Rep two", "model_id": "eleven_v4",
-            "voice_settings": {"speed": 1.0}})
+            "text": "Rep two", "model_id": "eleven_v4"})
 
     def test_directs_sentences_but_not_a_word_or_two(self):
         FakeServer.replies[:] = [self.VOICES, self.GOOD]

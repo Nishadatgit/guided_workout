@@ -158,7 +158,6 @@ class ElevenLabsProvider(WebProvider):
     HOPELESS = (401, 402, 403, 404)  # 402: no credits, 404: no such voice
 
     DIRECTED_WORDS = 4
-    speeds = (1.0, 1.1, 1.2)  # 1.2 is the fastest it accepts
 
     def __init__(self, voice=None, model=None,
                  base_url="https://api.elevenlabs.io", sleep=time.sleep):
@@ -169,7 +168,7 @@ class ElevenLabsProvider(WebProvider):
         self._voice_id = None
         self.identity = f"elevenlabs/{self._model}/{self._voice}"
 
-    def synthesise(self, text, delivery_note, speed=1.0):
+    def synthesise(self, text, delivery_note):
         self._voice_id = self._voice_id or self._find_voice()
         # Only v3 and later take directions; older models read them aloud. On a
         # word or two even v4 performs the note: "Twenty-seven" took 4 seconds.
@@ -180,8 +179,7 @@ class ElevenLabsProvider(WebProvider):
         return self._send(
             f"{self._url}/v1/text-to-speech/{self._voice_id}"
             "?output_format=mp3_44100_128",
-            {"text": text, "model_id": self._model,
-             "voice_settings": {"speed": speed}},
+            {"text": text, "model_id": self._model},
             read=lambda response: response.read(),
         )
 

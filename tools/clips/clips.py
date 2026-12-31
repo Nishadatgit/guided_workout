@@ -27,6 +27,8 @@ FEATURES = PROJECT / "lib" / "features"
 COUNT_LIMIT = 0.8
 # Silence left between a line and whatever follows it.
 BREATHING_ROOM = 0.1
+# Beyond this, a sped-up line sounds hurried. Better to see the warning.
+FASTEST = 1.35
 
 
 class Clip(NamedTuple):
@@ -251,15 +253,16 @@ def generate(lang, out, provider, record, scripts=SCRIPTS, only=(),
 
 def make(clip, provider, path, timings):
     """Write the clip, speaking faster only if it would run over its time."""
-    speeds = getattr(provider, "speeds", None)
-    if not speeds:
-        return audio.process(provider.synthesise(clip.text, clip.note), path)
-    for speed in speeds:
-        seconds = audio.process(
-            provider.synthesise(clip.text, clip.note, speed=speed), path)
+    for speed in getattr(provider, "speeds", (None,)):
+        options = {} if speed is None else {"speed": speed}
+        raw = provider.synthesise(clip.text, clip.note, **options)
+        seconds = audio.process(raw, path)
         if not too_long(clip, seconds, timings):
-            break
-    return seconds
+            return seconds
+    # The provider cannot go faster, or would charge for trying again. The
+    # extra 3% leaves room for the encoder.
+    tempo = 1.03 * seconds / time_limit(clip.line, timings)
+    return audio.process(raw, path, tempo=min(tempo, FASTEST))
 
 
 def too_long(clip, seconds, timings):
