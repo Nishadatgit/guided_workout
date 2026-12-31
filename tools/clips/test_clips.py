@@ -366,14 +366,22 @@ class ElevenLabs(WebProviderTest):
         _, headers, body = FakeServer.requests[1]
         self.assertEqual(headers["xi-api-key"], "fake-key")
         self.assertEqual(body, {
-            "text": "[warm, brisk] Rep two", "model_id": "eleven_v4",
+            "text": "Rep two", "model_id": "eleven_v4",
             "voice_settings": {"speed": 1.0}})
+
+    def test_directs_sentences_but_not_a_word_or_two(self):
+        FakeServer.replies[:] = [self.VOICES, self.GOOD]
+        self.provider.synthesise("That was a solid set.", "warm")
+        self.assertEqual(FakeServer.requests[1][2]["text"],
+                         "[warm] That was a solid set.")
 
     def test_older_models_are_not_given_directions_to_read_aloud(self):
         self.provider = ElevenLabsProvider(
             voice="x" * 20, model="eleven_multilingual_v2", **self.server)
-        self.ask(self.GOOD)
-        self.assertEqual(FakeServer.requests[0][2]["text"], "Rep two")
+        FakeServer.replies[:] = [self.GOOD]
+        self.provider.synthesise("That was a solid set.", "warm")
+        self.assertEqual(FakeServer.requests[0][2]["text"],
+                         "That was a solid set.")
 
     def test_an_unknown_voice_lists_the_choices(self):
         self.provider = ElevenLabsProvider(voice="Nobody", **self.server)

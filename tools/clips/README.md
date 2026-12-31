@@ -59,7 +59,8 @@ delivery notes. Look up the price and your daily request limit first.
 
 ## Use ElevenLabs instead
 
-Its newest model follows the delivery notes too. The free plan is for
+Its newest model follows the delivery notes too; they are sent only with lines
+of four words or more, as it overacts shorter ones. The free plan is for
 non-commercial use; read its terms before sharing the clips. Make a key in the
 ElevenLabs dashboard with access to text to speech and to reading voices, then:
 
@@ -68,7 +69,8 @@ $env:ELEVENLABS_API_KEY = Read-Host "Paste your ElevenLabs key"
 python tools/clips/clips.py generate en --provider elevenlabs --voice George
 ```
 
-`--voice` takes a name from your account or a voice id. An unknown name lists
+`--voice` takes a name from your account or a voice id. The free plan allows only
+the built-in voices, not ones added from the library. An unknown name lists
 the ones you have. A line that runs over its time is asked for again, faster,
 which uses more credits.
 
